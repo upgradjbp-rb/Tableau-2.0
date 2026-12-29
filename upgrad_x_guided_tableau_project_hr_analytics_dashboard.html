@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>upgrad X | Guided Tableau Project: HR Analytics Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              red: '#E94256',
+              redDark: '#C82D40',
+              navy: '#0B1120',
+              slate: '#0F172A',
+              card: '#1E293B',
+              border: '#334155',
+            },
+            tableau: {
+              blue: '#2B6CB0',
+              blueBg: 'rgba(43, 108, 176, 0.22)',
+              blueBorder: '#4299E1',
+              green: '#2F855A',
+              greenBg: 'rgba(47, 133, 90, 0.22)',
+              greenBorder: '#48BB78',
+              purple: '#6B46C1',
+              purpleBg: 'rgba(107, 70, 193, 0.25)',
+              purpleBorder: '#9F7AEA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar for crisp dark-mode aesthetics */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E94256;
+    }
+
+    /* Glassmorphism utilities */
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .glass-header {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* Tableau Pill Styling */
+    .pill-blue {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.18) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #93C5FD;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.18rem 0.65rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .pill-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.18) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6EE7B7;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.18rem 0.65rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .pill-purple {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.28) 0%, rgba(109, 40, 217, 0.18) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      color: #C4B5FD;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.18rem 0.65rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Slide Fade Animation */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-animate {
+      animation: slideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Checkbox */
+    .step-checkbox:checked + .step-label {
+      text-decoration: line-through;
+      color: #64748B;
+    }
+
+    /* Subtle Radial Grid Background */
+    .bg-grid-pattern {
+      background-color: #0B1120;
+      background-image:
+        radial-gradient(at 85% 12%, rgba(233, 66, 86, 0.12) 0px, transparent 50%),
+        radial-gradient(at 15% 88%, rgba(59, 130, 246, 0.10) 0px, transparent 50%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* Presentation mode hides sidebar */
+    body.presentation-mode #sidebar {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern text-slate-100 font-sans antialiased selection:bg-brand-red selection:text-white overflow-hidden h-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="glass-header h-16 px-4 lg:px-6 flex items-center justify-between z-30 shrink-0">
+    <!-- Left: Sidebar Toggle + upgrad X Logo -->
+    <div class="flex items-center gap-3 sm:gap-4">
+      <button id="toggleSidebarBtn" onclick="toggleSidebar()" title="Toggle Step Navigator"
+        class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition focus:outline-none">
+        <i class="fa-solid fa-bars-staggered text-lg"></i>
+      </button>
+
+      <!-- upgrad X Brand Badge -->
+      <div class="flex items-center gap-2.5 select-none">
+        <div class="flex items-center bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 rounded-xl shadow-md">
+          <span class="font-extrabold tracking-tight text-white text-lg leading-none">upgrad</span>
+          <span class="ml-1.5 inline-flex items-center justify-center w-6 h-6 rounded-md bg-brand-red text-white font-black text-sm shadow-sm shadow-brand-red/40">X</span>
+        </div>
+        <div class="hidden md:block h-6 w-px bg-slate-700/80"></div>
+        <div class="hidden md:flex flex-col">
+          <span class="text-[11px] uppercase tracking-widest font-semibold text-brand-red">Guided Tableau Project</span>
+          <span class="text-sm font-bold text-slate-100 leading-tight">HR Analytics Dashboard</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Overall Checklist Progress Pill -->
+    <div class="hidden lg:flex items-center gap-3 bg-slate-900/80 border border-slate-800 px-4 py-1.5 rounded-full">
+      <i class="fa-solid fa-list-check text-brand-red text-xs"></i>
+      <span class="text-xs font-medium text-slate-300">Build Progress:</span>
+      <div class="w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-brand-red to-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <span id="checklistProgressText" class="text-xs font-mono font-bold text-white">0%</span>
+    </div>
+
+    <!-- Right: Action Controls -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- PPT Template Script Modal Trigger -->
+      <button onclick="openPptModal()"
+        class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+        <i class="fa-solid fa-file-powerpoint"></i>
+        <span>PPT Background Script</span>
+      </button>
+
+      <!-- Presentation Mode Toggle -->
+      <button id="presentationBtn" onclick="togglePresentationMode()" title="Toggle Fullscreen Presentation Mode"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-200 border border-slate-700 hover:border-brand-red/60 hover:text-white transition">
+        <i class="fa-solid fa-display"></i>
+        <span class="hidden sm:inline">Present</span>
+      </button>
+
+      <!-- Slide Counter -->
+      <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs font-semibold text-slate-300">
+        <span id="currentSlideNum" class="text-brand-red font-bold">01</span> / <span id="totalSlidesNum">12</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOP SLIDE PROGRESS LINE -->
+  <div class="w-full h-1 bg-slate-900 shrink-0">
+    <div id="slideProgressBar" class="h-full bg-gradient-to-r from-brand-red via-rose-500 to-amber-400 transition-all duration-300" style="width: 8.33%"></div>
+  </div>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- LEFT COLLAPSIBLE SIDEBAR (TABLE OF CONTENTS) -->
+    <aside id="sidebar" class="w-72 lg:w-80 bg-slate-950/90 border-r border-slate-800/90 flex flex-col justify-between shrink-0 transition-all duration-300 z-20 overflow-y-auto">
+      <div class="p-4">
+        <div class="flex items-center justify-between mb-3 px-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Walkthrough Modules</span>
+          <button onclick="resetChecklist()" class="text-[11px] text-slate-500 hover:text-brand-red transition" title="Reset all checkboxes">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Reset Checks
+          </button>
+        </div>
+
+        <nav id="slideNavList" class="space-y-1">
+          <!-- Populated dynamically via JS -->
+        </nav>
+      </div>
+
+      <!-- Bottom Legend Card -->
+      <div class="p-4 border-t border-slate-800/80 bg-slate-900/40">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tableau UI Legend</p>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="pill-blue"><i class="fa-solid fa-font text-[10px]"></i> Dimension</span>
+            <span class="text-slate-400 text-[11px]">Discrete (Blue)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="pill-green"><i class="fa-solid fa-hashtag text-[10px]"></i> Measure</span>
+            <span class="text-slate-400 text-[11px]">Continuous (Green)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="pill-purple"><i class="fa-solid fa-sliders text-[10px]"></i> Parameter</span>
+            <span class="text-slate-400 text-[11px]">Dynamic Control</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN SLIDE STAGE -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+      <!-- Scrollable Slide Content Area -->
+      <div id="slideViewport" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-10 flex flex-col items-center">
+        <div id="slideContainer" class="w-full max-w-6xl my-auto">
+          <!-- Active Slide Content Injected Here -->
+        </div>
+      </div>
+
+      <!-- BOTTOM SLIDE NAVIGATION FOOTER -->
+      <footer class="glass-header h-16 px-4 sm:px-8 flex items-center justify-between shrink-0 z-20">
+        <button id="prevBtn" onclick="prevSlide()"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800/90 text-slate-200 border border-slate-700 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Previous</span>
+        </button>
+
+        <!-- Center Quick Dots & Keyboard Hint -->
+        <div class="flex flex-col items-center gap-1">
+          <div id="slideDots" class="flex items-center gap-1.5">
+            <!-- Dots populated via JS -->
+          </div>
+          <span class="hidden md:inline text-[11px] text-slate-500">Use <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono text-[10px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono text-[10px]">→</kbd> arrow keys to navigate slides</span>
+        </div>
+
+        <button id="nextBtn" onclick="nextSlide()"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-brand-red text-white shadow-lg shadow-brand-red/25 hover:bg-brand-redDark disabled:opacity-40 disabled:pointer-events-none transition">
+          <span>Next Step</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Replaces alert) -->
+  <div id="toast" class="fixed bottom-20 right-6 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="flex items-center gap-2.5 bg-emerald-950/95 border border-emerald-500/50 text-emerald-200 px-4 py-3 rounded-xl shadow-2xl">
+      <i class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastMessage" class="text-sm font-medium">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- PYTHON PPTX TEMPLATE GENERATOR MODAL -->
+  <div id="pptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">PowerPoint Background Template Generator (1580 × 900)</h3>
+            <p class="text-xs text-slate-400">Run this Python script to auto-generate the exact card layout & export as <code class="text-amber-300">.png</code> for Tableau</p>
+          </div>
+        </div>
+        <button onclick="closePptModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 px-4 py-2.5 rounded-xl">
+          <span class="text-xs text-slate-300 font-mono">pip install python-pptx</span>
+          <button onclick="copyText('pip install python-pptx', 'Install command copied!')"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+            <i class="fa-regular fa-copy mr-1.5"></i>Copy Command
+          </button>
+        </div>
+
+        <div class="relative bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <button onclick="copyPptScript()"
+            class="absolute top-3 right-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-red hover:bg-brand-redDark text-white shadow transition">
+            <i class="fa-regular fa-copy mr-1.5"></i>Copy Python Script
+          </button>
+          <pre id="pptPythonCode" class="font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed pt-6 sm:pt-0">from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+
+# Create widescreen presentation matched to 1580 x 900 aspect ratio (15.8" x 9.0")
+prs = Presentation()
+prs.slide_width = Inches(15.8)
+prs.slide_height = Inches(9.0)
+slide = prs.slides.add_slide(prs.slide_layouts[6])
+
+# Dark Slate Canvas Background (#0F172A)
+bg = slide.background
+fill = bg.fill
+fill.solid()
+fill.fore_color.rgb = RGBColor(15, 23, 42)
+
+def add_card(left, top, width, height, fill_rgb=(30, 41, 59), border_rgb=(51, 65, 85)):
+    shape = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE,
+        Inches(left), Inches(top), Inches(width), Inches(height)
+    )
+    shape.adjustments[0] = 0.03
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = RGBColor(*fill_rgb)
+    shape.line.color.rgb = RGBColor(*border_rgb)
+    shape.line.width = Pt(1.25)
+    return shape
+
+# 1. Header Banner & Filter Slot
+add_card(0.3, 0.25, 15.2, 0.85, fill_rgb=(17, 24, 39), border_rgb=(233, 66, 86))
+
+# 2. Top KPI Strip Container (5 KPI Cards)
+add_card(0.3, 1.25, 15.2, 1.25)
+
+# 3. Middle Row (3 Cards: Lollipop | Department Pie | Age Histogram)
+add_card(0.3, 2.68, 4.85, 2.85)
+add_card(5.35, 2.68, 4.95, 2.85)
+add_card(10.50, 2.68, 5.00, 2.85)
+
+# 4. Bottom Row (3 Cards: Job Satisfaction Matrix | Education Field Bar | Age Band Donuts)
+add_card(0.3, 5.72, 5.10, 3.00)
+add_card(5.60, 5.72, 4.40, 3.00)
+add_card(10.20, 5.72, 5.30, 3.00)
+
+prs.save("HR_Analytics_Tableau_Template.pptx")
+print("Saved HR_Analytics_Tableau_Template.pptx! Export Slide 1 as PNG (1580x900) in PowerPoint.")</pre>
+        </div>
+
+        <p class="text-xs text-slate-400">
+          <strong class="text-amber-300">Pro Tip:</strong> Open <code class="text-slate-200">HR_Analytics_Tableau_Template.pptx</code> in PowerPoint, press <code class="text-slate-200">File → Export → Change File Type → PNG</code>, and note that the card fill hex color is <code class="text-amber-300">#1E293B</code> (use this exact hex for the Donut Chart center holes in Sheet 7!).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE DATA & INTERACTIVE LOGIC -->
+  <script>
+    // Complete 12-Slide Curriculum Array covering 100% of user's walkthrough
+    const slides = [
+      {
+        id: 'overview',
+        stepBadge: 'PROJECT OVERVIEW',
+        navTitle: '00. HR Analytics Overview',
+        title: 'HR Analytics Dashboard in Tableau',
+        subtitle: 'End-to-End Executive Workforce Attrition & Retention Intelligence Walkthrough',
+        render: () => `
+          <div class="slide-animate space-y-6">
+            <!-- Hero Banner Card -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-slate-700/70 relative overflow-hidden">
+              <div class="absolute -right-16 -top-16 w-64 h-64 bg-brand-red/15 rounded-full blur-3xl pointer-events-none"></div>
+              <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-red/20 text-brand-red border border-brand-red/40">
+                  upgrad X Capstone Walkthrough
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                  <i class="fa-solid fa-table-columns mr-1.5 text-sky-400"></i>Tableau Desktop
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                  <i class="fa-solid fa-database mr-1.5 text-emerald-400"></i>~1,470 Rows × 39 Columns
+                </span>
+              </div>
+
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight mb-4">
+                HR Analytics Dashboard in <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-red to-amber-400">Tableau</span>
+              </h1>
+              <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
+                A precision, click-by-click engineering guide to transforming raw HR employee records into an executive, dark-themed interactive dashboard—complete with custom calculated fields, dynamic bin parameters, dual-axis lollipop &amp; donut charts, and cross-sheet action filters.
+              </p>
+
+              <!-- 4 Key Metric Cards -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                  <div class="text-brand-red text-xl mb-1"><i class="fa-solid fa-file-excel"></i></div>
+                  <div class="text-2xl font-extrabold text-white">1,470</div>
+                  <div class="text-xs text-slate-400 font-medium">Employee Records (.xlsx)</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                  <div class="text-emerald-400 text-xl mb-1"><i class="fa-solid fa-calculator"></i></div>
+                  <div class="text-2xl font-extrabold text-white">4 Fields</div>
+                  <div class="text-xs text-slate-400 font-medium">Calculated KPIs &amp; Bin Param</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                  <div class="text-sky-400 text-xl mb-1"><i class="fa-solid fa-chart-pie"></i></div>
+                  <div class="text-2xl font-extrabold text-white">7 Sheets</div>
+                  <div class="text-xs text-slate-400 font-medium">KPI Strip + 6 Visual Charts</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                  <div class="text-amber-400 text-xl mb-1"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                  <div class="text-2xl font-extrabold text-white">1580×900</div>
+                  <div class="text-xs text-slate-400 font-medium">Custom Floating Canvas</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Architecture Roadmap Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 hover:border-slate-700 transition">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-brand-red/20 text-brand-red font-mono font-bold text-xs flex items-center justify-center">01-02</span>
+                  <h3 class="font-bold text-white text-sm">Data &amp; Semantic Layer</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Connect HR Excel workbook, configure <strong class="text-slate-200">Extract (.twbx)</strong> mode, and author <code class="text-emerald-300">Attrition Count</code>, <code class="text-emerald-300">Attrition Rate</code>, <code class="text-emerald-300">Active Employees</code>, and the dynamic <code class="text-purple-300">bin size</code> parameter.
+                </p>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 hover:border-slate-700 transition">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 font-mono font-bold text-xs flex items-center justify-center">03</span>
+                  <h3 class="font-bold text-white text-sm">7 Specialized Worksheets</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Build the horizontal KPI strip, dual-axis Gender Lollipop, Department Pie, Age Histogram, Job Satisfaction Matrix, Education Field Bar, and Multi-Age-Band Donut charts.
+                </p>
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 hover:border-slate-700 transition">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 font-mono font-bold text-xs flex items-center justify-center">04-05</span>
+                  <h3 class="font-bold text-white text-sm">Floating UI &amp; Action Filters</h3>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Layer transparent worksheets over a 1580×900 PowerPoint container canvas and enable <strong class="text-slate-200">Use as Filter</strong> cross-filtering plus a global Education Field dropdown.
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'step1',
+        stepBadge: 'STEP 1 • DATA INGESTION',
+        navTitle: '01. Connect Data & Setup',
+        title: 'Step 1: Connect Data and Initial Setup',
+        subtitle: 'Ingest the HR Analytics Excel dataset and configure a portable Tableau Extract.',
+        render: () => `
+          <div class="slide-animate space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 1 of 5 • Data Source Pane</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Connect Data and Initial Setup</h2>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
+                Target: <span class="text-emerald-400 font-semibold">HR_Data.xlsx (~1,470 rows, 39 cols)</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left: Interactive Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <i class="fa-solid fa-list-check text-brand-red"></i> Exact Execution Sequence
+                </h3>
+
+                <div class="space-y-3">
+                  ${renderCheckItem('s1_1', '<strong>1. Launch Tableau:</strong> Open Tableau Desktop and navigate to the left <strong>Connect</strong> pane.')}
+                  ${renderCheckItem('s1_2', '<strong>2. Select Connector:</strong> Under <em>To a File</em>, click <strong>Microsoft Excel</strong>.')}
+                  ${renderCheckItem('s1_3', '<strong>3. Load Dataset:</strong> Browse and select your HR dataset (<code>.xlsx</code> file with ~1,470 rows and 39 columns) and click <strong>Open</strong>.')}
+                  ${renderCheckItem('s1_4', '<strong>4. Verify &amp; Extract:</strong> On the Data Source screen, verify the single table is loaded. Under <strong>Connection</strong> (top-right corner), select <strong>Extract</strong> (recommended for offline speed &amp; saving as <code>.twbx</code>) or leave as Live.')}
+                  ${renderCheckItem('s1_5', '<strong>5. Enter Workspace:</strong> Click on <strong>Sheet 1</strong> at the bottom tab bar to begin building.')}
+                </div>
+              </div>
+
+              <!-- Right: Visual Tableau Data Source Mockup -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col justify-between border border-slate-700/80">
+                <div>
+                  <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tableau Data Source UI</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-semibold">1,470 × 39</span>
+                  </div>
+
+                  <!-- Simulated Top-Right Connection Toggle -->
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 mb-4">
+                    <div class="text-[11px] font-bold uppercase text-slate-400 mb-2">Connection Mode (Top-Right)</div>
+                    <div class="flex items-center gap-4">
+                      <label class="flex items-center gap-2 text-xs text-slate-400">
+                        <span class="w-3.5 h-3.5 rounded-full border border-slate-600 inline-block"></span>
+                        Live
+                      </label>
+                      <label class="flex items-center gap-2 text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 px-3 py-1 rounded-lg">
+                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 inline-block"></span>
+                        Extract (Recommended)
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Key Fields Preview -->
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+                    <div class="text-[11px] font-bold uppercase text-slate-400 mb-2.5">Key Schema Columns Detected</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <span class="pill-blue">Attrition</span>
+                      <span class="pill-blue">Department</span>
+                      <span class="pill-blue">Education Field</span>
+                      <span class="pill-blue">Gender</span>
+                      <span class="pill-blue">Job Role</span>
+                      <span class="pill-blue">CF_age band</span>
+                      <span class="pill-green">Employee Count</span>
+                      <span class="pill-green">Age</span>
+                      <span class="pill-green">Job Satisfaction</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2.5">
+                  <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5"></i>
+                  <span>Saving as a <strong>Tableau Packaged Workbook (.twbx)</strong> embeds the Excel extract directly inside the file for seamless sharing.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'step2',
+        stepBadge: 'STEP 2 • CALCULATIONS & PARAMETERS',
+        navTitle: '02. Calculated Fields & Params',
+        title: 'Step 2: Create Calculated Fields and Parameters',
+        subtitle: 'Click any formula card to copy exact Tableau syntax directly to your clipboard.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 2 of 5 • Data Pane Calculations</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Calculated Fields &amp; Dynamic Bin Parameter</h2>
+            </div>
+
+            <!-- 2x2 Grid for the 4 Calculations / Parameters -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <!-- Calc 1: Attrition Count -->
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">1</span>
+                      <h3 class="font-bold text-white text-base">Attrition Count</h3>
+                    </div>
+                    <span class="pill-green">Calculated Measure</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mb-3">
+                    Data pane dropdown <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> <strong>Create Calculated Field</strong>. Name it <code class="text-white">Attrition Count</code> (since raw <code class="text-sky-300">Attrition</code> already exists).
+                  </p>
+                  <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                    <code class="font-mono text-xs sm:text-sm text-emerald-300">IF [Attrition] = 'Yes' THEN 1 ELSE 0 END</code>
+                    <button onclick="copyText(&quot;IF [Attrition] = 'Yes' THEN 1 ELSE 0 END&quot;, 'Copied Attrition Count formula!')"
+                      class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-brand-red text-slate-200 hover:text-white text-xs font-semibold transition">
+                      <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-800/80">
+                  ${renderCheckItem('s2_1', 'Created <strong>Attrition Count</strong> calculated field &amp; clicked OK')}
+                </div>
+              </div>
+
+              <!-- Calc 2: Attrition Rate -->
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">2</span>
+                      <h3 class="font-bold text-white text-base">Attrition Rate</h3>
+                    </div>
+                    <span class="pill-green">AGG Ratio (%)</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mb-3">
+                    Create Calculated Field <code class="text-white">Attrition Rate</code>. Right-click pill <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> <strong>Default Properties → Number Format → Percentage (2 decimals)</strong>.
+                  </p>
+                  <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                    <code class="font-mono text-xs sm:text-sm text-emerald-300">SUM([Attrition Count]) / SUM([Employee Count])</code>
+                    <button onclick="copyText('SUM([Attrition Count]) / SUM([Employee Count])', 'Copied Attrition Rate formula!')"
+                      class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-brand-red text-slate-200 hover:text-white text-xs font-semibold transition">
+                      <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-800/80">
+                  ${renderCheckItem('s2_2', 'Created <strong>Attrition Rate</strong> &amp; formatted as 0.00%')}
+                </div>
+              </div>
+
+              <!-- Calc 3: Active Employees -->
+              <div class="glass-panel rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">3</span>
+                      <h3 class="font-bold text-white text-base">Active Employees</h3>
+                    </div>
+                    <span class="pill-green">Calculated Measure</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mb-3">
+                    Data pane dropdown <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> <strong>Create Calculated Field</strong>. Name box: <code class="text-white">Active Employees</code>.
+                  </p>
+                  <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                    <code class="font-mono text-xs sm:text-sm text-emerald-300">SUM([Employee Count]) - SUM([Attrition Count])</code>
+                    <button onclick="copyText('SUM([Employee Count]) - SUM([Attrition Count])', 'Copied Active Employees formula!')"
+                      class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-brand-red text-slate-200 hover:text-white text-xs font-semibold transition">
+                      <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-800/80">
+                  ${renderCheckItem('s2_3', 'Created <strong>Active Employees</strong> calculated field')}
+                </div>
+              </div>
+
+              <!-- Calc 4: Bin Size Parameter & Age (bin) -->
+              <div class="glass-panel rounded-2xl p-5 border border-purple-500/30 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-md bg-purple-500/20 text-purple-300 font-mono text-xs font-bold flex items-center justify-center">4</span>
+                      <h3 class="font-bold text-white text-base">Parameter: <code class="text-purple-300">bin size</code></h3>
+                    </div>
+                    <span class="pill-purple">Creates Age (bin)</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mb-2.5">
+                    Right-click <span class="pill-green text-[11px] py-0">Age</span> <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> <strong>Create → Bins...</strong> <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> Size of bins dropdown <i class="fa-solid fa-arrow-right mx-1 text-[10px]"></i> <strong>Create a New Parameter...</strong>
+                  </p>
+                  <div class="grid grid-cols-4 gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-center font-mono text-xs">
+                    <div><span class="block text-[10px] text-slate-500">Current</span><strong class="text-purple-300">3</strong></div>
+                    <div><span class="block text-[10px] text-slate-500">Min</span><strong class="text-white">2</strong></div>
+                    <div><span class="block text-[10px] text-slate-500">Max</span><strong class="text-white">10</strong></div>
+                    <div><span class="block text-[10px] text-slate-500">Step</span><strong class="text-white">1</strong></div>
+                  </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-slate-800/80">
+                  ${renderCheckItem('s2_4', 'Configured <strong>bin size</strong> (3, 2-10, step 1) &amp; generated <strong>Age (bin)</strong>')}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet1',
+        stepBadge: 'STEP 3 • SHEET 1 OF 7',
+        navTitle: '03. Sheet 1: kpi (Summary Strip)',
+        title: 'Sheet 1: KPI Summary Strip',
+        subtitle: 'Build the horizontal executive KPI banner and link the global Education Field filter.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 1) • Worksheet Tab: <code class="text-amber-300 lowercase">kpi</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">KPI Summary Strip</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-sky-300">
+                Fit: Entire View • Font: 28pt Tableau Bold White
+              </span>
+            </div>
+
+            <!-- Live Visual Preview of KPI Strip -->
+            <div class="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-4 shadow-inner">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                <span>Live Output Preview (Horizontal Measure Values Order)</span>
+                <span class="text-emerald-400"><i class="fa-solid fa-filter mr-1"></i>Global Filter: Education Field (All Worksheets)</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl py-3 px-2">
+                  <div class="text-[11px] text-slate-400 font-medium">Employee Count</div>
+                  <div class="text-2xl sm:text-3xl font-bold text-white mt-1">1,470</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl py-3 px-2">
+                  <div class="text-[11px] text-slate-400 font-medium">Attrition Count</div>
+                  <div class="text-2xl sm:text-3xl font-bold text-white mt-1">237</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl py-3 px-2">
+                  <div class="text-[11px] text-slate-400 font-medium">Active Employees</div>
+                  <div class="text-2xl sm:text-3xl font-bold text-white mt-1">1,233</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl py-3 px-2">
+                  <div class="text-[11px] text-slate-400 font-medium">Attrition Rate</div>
+                  <div class="text-2xl sm:text-3xl font-bold text-white mt-1">16.12%</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-slate-800/80 border border-slate-700/70 rounded-xl py-3 px-2">
+                  <div class="text-[11px] text-slate-400 font-medium">Average Age</div>
+                  <div class="text-2xl sm:text-3xl font-bold text-white mt-1">37</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Configuration Checklist -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">1. Build &amp; Order Measures</h3>
+                ${renderCheckItem('sh1_1', 'Double-click sheet tab <i class="fa-solid fa-arrow-right text-[10px]"></i> rename to <code>kpi</code>.')}
+                ${renderCheckItem('sh1_2', 'Drag <span class="pill-green">Employee Count</span> to <strong>Text</strong> on Marks card; double-click/drag <span class="pill-green">Attrition Count</span>, <span class="pill-green">Active Employees</span>, <span class="pill-green">Attrition Rate</span>, and <span class="pill-green">Age</span> into view.')}
+                ${renderCheckItem('sh1_3', 'Right-click <code>SUM(Age)</code> in Measure Values <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Measure (Sum) → Average</strong>.')}
+                ${renderCheckItem('sh1_4', 'Reorder pills: <code>SUM(Employee Count)</code>, <code>SUM(Attrition Count)</code>, <code>SUM(Active Employees)</code>, <code>AGG(Attrition Rate)</code>, <code>AVG(Age)</code>.')}
+                ${renderCheckItem('sh1_5', 'Click <strong>Swap Rows and Columns</strong> on toolbar &amp; set fit dropdown to <strong>Entire View</strong>.')}
+              </div>
+
+              <div class="glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">2. Global Filter &amp; Typography</h3>
+                ${renderCheckItem('sh1_6', 'Drag <span class="pill-blue">Education Field</span> to <strong>Filters</strong> shelf <i class="fa-solid fa-arrow-right text-[10px]"></i> Select All <i class="fa-solid fa-arrow-right text-[10px]"></i> Apply <i class="fa-solid fa-arrow-right text-[10px]"></i> OK.')}
+                ${renderCheckItem('sh1_7', 'Right-click <span class="pill-blue">Education Field</span> filter pill <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Apply to Worksheets → All Using This Data Source</strong>.')}
+                ${renderCheckItem('sh1_8', 'Right-click numbers <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Format...</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> set Numbers decimals to <strong>0</strong> (keep Attrition Rate as % ).')}
+                ${renderCheckItem('sh1_9', 'Right-click canvas <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Format...</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> Shading: Worksheet <strong>None</strong>; Row/Column Dividers: <strong>None</strong>.')}
+                ${renderCheckItem('sh1_10', 'Marks card <strong>Text</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> Alignment: <strong>Center</strong>, Font: <strong>28pt, Tableau Bold, White</strong>.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet2',
+        stepBadge: 'STEP 3 • SHEET 2 OF 7',
+        navTitle: '04. Sheet 2: Attrition by Gender',
+        title: 'Sheet 2: Attrition by Gender (Lollipop Chart)',
+        subtitle: 'Combine a thin Bar mark and a large Circle mark using a Synchronized Dual Axis.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 2) • Worksheet Tab: <code class="text-amber-300">attrition by gender</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Attrition by Gender (Lollipop Chart)</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-purple-300">
+                Technique: Dual Axis + Synchronize Axis
+              </span>
+            </div>
+
+            <!-- Shelf Blueprint + SVG Lollipop Preview -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Shelf Architecture & Mockup -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-400 w-16">Columns:</span>
+                    <span class="pill-green">SUM(Attrition Count)</span>
+                    <span class="pill-green">SUM(Attrition Count) (2)</span>
+                  </div>
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-400 w-16">Rows:</span>
+                    <span class="pill-blue">Gender</span>
+                  </div>
+                </div>
+
+                <!-- Visual Lollipop SVG -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                  <div class="text-[11px] font-semibold text-amber-300 mb-3">Attrition by Gender (Preview)</div>
+                  <svg viewBox="0 0 320 110" class="w-full h-28">
+                    <!-- Male Lollipop -->
+                    <text x="8" y="34" fill="#FFFFFF" font-size="11" font-weight="500">Male</text>
+                    <rect x="65" y="27" width="185" height="6" rx="3" fill="#38BDF8" />
+                    <circle cx="250" cy="30" r="15" fill="#38BDF8" />
+                    <text x="250" y="34" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700">150</text>
+
+                    <!-- Female Lollipop -->
+                    <text x="8" y="82" fill="#FFFFFF" font-size="11" font-weight="500">Female</text>
+                    <rect x="65" y="75" width="110" height="6" rx="3" fill="#F472B6" />
+                    <circle cx="175" cy="78" r="15" fill="#F472B6" />
+                    <text x="175" y="82" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700">87</text>
+                  </svg>
+                </div>
+
+                <div class="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                  <strong class="text-slate-200">Marks Cards Setup:</strong><br/>
+                  • Instance 1: <span class="text-sky-300 font-semibold">Bar</span> (narrow size) + <span class="pill-blue text-[10px] py-0">Gender</span> on Color<br/>
+                  • Instance 2: <span class="text-pink-300 font-semibold">Circle</span> (large size) + Label inside (9–10pt Semi-Bold Black)
+                </div>
+              </div>
+
+              <!-- Right: Step-by-Step Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Build &amp; Formatting Steps</h3>
+                ${renderCheckItem('sh2_1', 'Create worksheet <i class="fa-solid fa-arrow-right text-[10px]"></i> rename to <code>attrition by gender</code>.')}
+                ${renderCheckItem('sh2_2', 'Drag <span class="pill-blue">Gender</span> to <strong>Rows</strong>, <span class="pill-green">Attrition Count</span> to <strong>Columns</strong>, and set view to <strong>Entire View</strong>.')}
+                ${renderCheckItem('sh2_3', 'Hold <code>Ctrl</code> (or <code>Cmd</code> on Mac) &amp; drag <code>SUM(Attrition Count)</code> on Columns to the right to duplicate it.')}
+                ${renderCheckItem('sh2_4', 'Marks shelf: Set 1st instance to <strong>Bar</strong> (narrow size) and 2nd instance to <strong>Circle</strong> (larger size).')}
+                ${renderCheckItem('sh2_5', 'Right-click 2nd <code>SUM(Attrition Count)</code> pill <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Dual Axis</strong>; right-click top axis <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Synchronize Axis</strong>.')}
+                ${renderCheckItem('sh2_6', 'Drag <span class="pill-blue">Gender</span> onto <strong>Color</strong> on both mark cards &amp; edit custom tones for Male &amp; Female.')}
+                ${renderCheckItem('sh2_7', 'Hold <code>Ctrl</code> &amp; drag <span class="pill-green">Attrition Count</span> onto <strong>Label</strong> in Circle marks card (Middle Center, 9–10pt Semi-Bold, <strong>Black</strong>).')}
+                ${renderCheckItem('sh2_8', 'Uncheck <strong>Show Header</strong> on both horizontal axes; right-click Gender header <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Hide Field Labels for Rows</strong>.')}
+                ${renderCheckItem('sh2_9', 'Format: Remove Grid Lines, Zero Lines, Borders; Worksheet Shading <strong>None</strong>; Row headers <strong>9pt Tableau Medium White</strong>.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet3',
+        stepBadge: 'STEP 3 • SHEET 3 OF 7',
+        navTitle: '05. Sheet 3: Dept Wise Attrition',
+        title: 'Sheet 3: Department Wise Attrition (Pie Chart)',
+        subtitle: 'Display both Quick Table Calculation % of Total and raw Attrition Count in parentheses.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 3) • Worksheet Tab: <code class="text-amber-300">Department wise attrition</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Department Wise Attrition (Pie Chart)</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-sky-300">
+                Palette: Distinct Shades of Blue
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Visual Pie Preview & Label Syntax -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col items-center">
+                  <div class="w-full text-[11px] font-semibold text-amber-300 mb-1">Department wise attrition (Preview)</div>
+                  <svg viewBox="0 0 240 165" class="w-56 h-40">
+                    <!-- R&D Slice (~56.1%) -->
+                    <path d="M120,82 L120,17 A65,65 0 1,1 96,142 Z" fill="#1D4ED8" stroke="#0F172A" stroke-width="2" />
+                    <!-- Sales Slice (~38.8%) -->
+                    <path d="M120,82 L96,142 A65,65 0 0,1 100,20 Z" fill="#3B82F6" stroke="#0F172A" stroke-width="2" />
+                    <!-- HR Slice (~5.1%) -->
+                    <path d="M120,82 L100,20 A65,65 0 0,1 120,17 Z" fill="#93C5FD" stroke="#0F172A" stroke-width="2" />
+
+                    <!-- Labels -->
+                    <text x="152" y="78" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700">56.12%</text>
+                    <text x="152" y="90" text-anchor="middle" fill="#E2E8F0" font-size="8">(133)</text>
+
+                    <text x="82" y="84" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700">38.82%</text>
+                    <text x="82" y="96" text-anchor="middle" fill="#E2E8F0" font-size="8">(92)</text>
+                  </svg>
+                </div>
+
+                <!-- Label Editor Box -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
+                  <div class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">Marks → Label → Text (...) Layout</div>
+                  <div class="bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-mono text-xs text-center text-white leading-relaxed">
+                    &lt;% of Total SUM(Attrition Count)&gt;<br/>
+                    <span class="text-sky-300">(&lt;SUM(Attrition Count)&gt;)</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-2">Font: <strong>Tableau Semi-Bold, size 8 or 9, White</strong></p>
+                </div>
+              </div>
+
+              <!-- Right: Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Build &amp; Formatting Steps</h3>
+                ${renderCheckItem('sh3_1', 'Create new sheet <i class="fa-solid fa-arrow-right text-[10px]"></i> rename to <code>Department wise attrition</code>.')}
+                ${renderCheckItem('sh3_2', 'In the Marks card dropdown, change mark type from Automatic to <strong>Pie</strong>.')}
+                ${renderCheckItem('sh3_3', 'Drag <span class="pill-blue">Department</span> to <strong>Color</strong> and <span class="pill-green">Attrition Count</span> to <strong>Angle</strong>.')}
+                ${renderCheckItem('sh3_4', 'Set view fit dropdown in the top toolbar to <strong>Entire View</strong>.')}
+                ${renderCheckItem('sh3_5', 'Drag <span class="pill-green">Attrition Count</span> to <strong>Label</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> right-click pill <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Quick Table Calculation → Percent of Total</strong>.')}
+                ${renderCheckItem('sh3_6', 'Hold <code>Ctrl</code> &amp; drag <span class="pill-green">Attrition Count</span> from Data pane onto <strong>Label</strong> again (displays both count &amp; %).')}
+                ${renderCheckItem('sh3_7', 'Click <strong>Label → ...</strong>: place percentage on top and count in parentheses underneath: <code>(&lt;SUM(Attrition Count)&gt;)</code> in <strong>Tableau Semi-Bold, 8–9pt, White</strong>.')}
+                ${renderCheckItem('sh3_8', 'Click <strong>Color → Edit Colors...</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> assign distinct shades of blue to R&amp;D, Sales, and HR; set sheet background shading to <strong>None</strong>.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet4',
+        stepBadge: 'STEP 3 • SHEET 4 OF 7',
+        navTitle: '06. Sheet 4: Age Group Histogram',
+        title: 'Sheet 4: Number of Employee by Age Group',
+        subtitle: 'Interactive frequency histogram powered by Age (bin) and the dynamic bin size parameter.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 4) • Worksheet Tab: <code class="text-amber-300">number of employee by age group</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Number of Employee by Age Group</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-purple-500/15 border border-purple-500/40 text-xs font-semibold text-purple-300">
+                Parameter Control: bin size (3)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Shelf & Histogram Visual -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-400 w-16">Columns:</span>
+                    <span class="pill-blue"><i class="fa-solid fa-chart-column text-[10px]"></i> Age (bin)</span>
+                  </div>
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-400 w-16">Rows:</span>
+                    <span class="pill-green">SUM(Employee Count)</span>
+                  </div>
+                </div>
+
+                <!-- Histogram Bar Preview -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] font-semibold text-amber-300">Age Distribution (Purple Gradient)</span>
+                    <span class="text-[10px] font-mono bg-purple-950 border border-purple-700/60 text-purple-200 px-2 py-0.5 rounded">bin size: 3</span>
+                  </div>
+                  <div class="flex items-end justify-between gap-1.5 h-28 pt-4 px-1">
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">57</span><div class="w-full h-5 bg-purple-900 rounded-t"></div><span class="text-[9px] text-slate-300">18</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">105</span><div class="w-full h-9 bg-purple-800 rounded-t"></div><span class="text-[9px] text-slate-300">24</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">218</span><div class="w-full h-16 bg-purple-600 rounded-t"></div><span class="text-[9px] text-slate-300">30</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">265</span><div class="w-full h-20 bg-purple-500 rounded-t"></div><span class="text-[9px] text-slate-300">33</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">240</span><div class="w-full h-16 bg-purple-600 rounded-t"></div><span class="text-[9px] text-slate-300">36</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">188</span><div class="w-full h-12 bg-purple-700 rounded-t"></div><span class="text-[9px] text-slate-300">42</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">122</span><div class="w-full h-8 bg-purple-800 rounded-t"></div><span class="text-[9px] text-slate-300">48</span></div>
+                    <div class="flex-1 flex flex-col items-center gap-1"><span class="text-[9px] text-white">69</span><div class="w-full h-5 bg-purple-900 rounded-t"></div><span class="text-[9px] text-slate-300">54</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Build &amp; Formatting Steps</h3>
+                ${renderCheckItem('sh4_1', 'Create new sheet <i class="fa-solid fa-arrow-right text-[10px]"></i> rename to <code>number of employee by age group</code>.')}
+                ${renderCheckItem('sh4_2', 'Drag <span class="pill-blue">Age (bin)</span> to <strong>Columns</strong> and <span class="pill-green">Employee Count</span> to <strong>Rows</strong>.')}
+                ${renderCheckItem('sh4_3', 'Set view fit dropdown in the top toolbar to <strong>Entire View</strong>.')}
+                ${renderCheckItem('sh4_4', 'In Data pane under <strong>Parameters</strong>, right-click <span class="pill-purple">bin size</span> <i class="fa-solid fa-arrow-right text-[10px]"></i> click <strong>Show Parameter</strong>.')}
+                ${renderCheckItem('sh4_5', 'Drag <span class="pill-green">Employee Count</span> to <strong>Color</strong> and edit colors to a <strong>Purple gradient palette</strong>.')}
+                ${renderCheckItem('sh4_6', 'Click <strong>Label</strong> on Marks card <i class="fa-solid fa-arrow-right text-[10px]"></i> check <strong>Show mark labels</strong> (or drag Employee Count to Label).')}
+                ${renderCheckItem('sh4_7', 'Right-click vertical axis <i class="fa-solid fa-arrow-right text-[10px]"></i> uncheck <strong>Show Header</strong>; right-click <code>Age (bin)</code> label <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Hide Field Labels for Columns</strong>.')}
+                ${renderCheckItem('sh4_8', 'Format sheet shading to <strong>None</strong>, remove row/column grid lines, and set axis tick labels to <strong>8pt, Tableau Semi-Bold, White</strong>.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet5',
+        stepBadge: 'STEP 3 • SHEET 5 OF 7',
+        navTitle: '07. Sheet 5: Job Satisfaction Matrix',
+        title: 'Sheet 5: Job Satisfaction Rating (Heat Map Matrix)',
+        subtitle: 'Convert Job Satisfaction into a discrete Dimension (1–4) and build a Square highlight table with Grand Totals.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 5) • Worksheet Tab: <code class="text-amber-300">job satisfaction rating</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Job Satisfaction Rating (Heat Map Matrix)</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-sky-500/15 border border-sky-500/40 text-xs font-semibold text-sky-300">
+                Mark Type: Square • Blue Palette
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Highlight Table Mini-Preview -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-3">
+                <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3.5 overflow-x-auto">
+                  <div class="text-[11px] font-semibold text-amber-300 mb-2">Matrix Styling Preview</div>
+                  <table class="w-full text-[11px] border-collapse">
+                    <thead>
+                      <tr>
+                        <th class="text-left text-slate-400 pb-1.5 font-normal">Job Role</th>
+                        <th class="text-center text-yellow-400 font-bold pb-1.5">1</th>
+                        <th class="text-center text-yellow-400 font-bold pb-1.5">2</th>
+                        <th class="text-center text-yellow-400 font-bold pb-1.5">3</th>
+                        <th class="text-center text-yellow-400 font-bold pb-1.5">4</th>
+                        <th class="text-center text-white font-bold pb-1.5">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody class="font-medium">
+                      <tr>
+                        <td class="text-white py-1 pr-2">Sales Executive</td>
+                        <td class="bg-sky-300 text-slate-950 font-bold text-center py-1 border border-slate-900">69</td>
+                        <td class="bg-sky-200 text-slate-950 font-bold text-center py-1 border border-slate-900">54</td>
+                        <td class="bg-sky-400 text-slate-950 font-bold text-center py-1 border border-slate-900">91</td>
+                        <td class="bg-sky-500 text-slate-950 font-bold text-center py-1 border border-slate-900">112</td>
+                        <td class="text-white font-bold text-center py-1">326</td>
+                      </tr>
+                      <tr>
+                        <td class="text-white py-1 pr-2">Research Scientist</td>
+                        <td class="bg-sky-200 text-slate-950 font-bold text-center py-1 border border-slate-900">54</td>
+                        <td class="bg-sky-200 text-slate-950 font-bold text-center py-1 border border-slate-900">53</td>
+                        <td class="bg-sky-400 text-slate-950 font-bold text-center py-1 border border-slate-900">90</td>
+                        <td class="bg-sky-400 text-slate-950 font-bold text-center py-1 border border-slate-900">95</td>
+                        <td class="text-white font-bold text-center py-1">292</td>
+                      </tr>
+                      <tr>
+                        <td class="text-white py-1 pr-2">Lab Technician</td>
+                        <td class="bg-sky-200 text-slate-950 font-bold text-center py-1 border border-slate-900">56</td>
+                        <td class="bg-sky-200 text-slate-950 font-bold text-center py-1 border border-slate-900">48</td>
+                        <td class="bg-sky-300 text-slate-950 font-bold text-center py-1 border border-slate-900">75</td>
+                        <td class="bg-sky-300 text-slate-950 font-bold text-center py-1 border border-slate-900">80</td>
+                        <td class="text-white font-bold text-center py-1">259</td>
+                      </tr>
+                      <tr class="border-t border-slate-700">
+                        <td class="text-white font-bold pt-1.5">Grand Total</td>
+                        <td class="text-white font-bold text-center pt-1.5">289</td>
+                        <td class="text-white font-bold text-center pt-1.5">280</td>
+                        <td class="text-white font-bold text-center pt-1.5">442</td>
+                        <td class="text-white font-bold text-center pt-1.5">459</td>
+                        <td class="text-white font-bold text-center pt-1.5">1,470</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200">
+                  <strong>Critical Prep:</strong> Drag <span class="pill-green text-[10px] py-0">Job Satisfaction</span> from Measures UP to <strong>Dimensions</strong> so ratings 1, 2, 3, 4 form discrete columns!
+                </div>
+              </div>
+
+              <!-- Right: Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Build &amp; Formatting Steps</h3>
+                ${renderCheckItem('sh5_1', 'Rename sheet to <code>job satisfaction rating</code>; drag <span class="pill-green">Job Satisfaction</span> into <strong>Dimensions</strong> (<span class="pill-blue">1, 2, 3, 4</span>).')}
+                ${renderCheckItem('sh5_2', 'Drag <span class="pill-blue">Job Role</span> to <strong>Rows</strong>, <span class="pill-blue">Job Satisfaction</span> to <strong>Columns</strong>, and <span class="pill-green">Employee Count</span> to <strong>Text</strong>.')}
+                ${renderCheckItem('sh5_3', 'Set fit to <strong>Entire View</strong>; go to top menu <strong>Analysis → Totals</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> check <strong>Show Row Grand Totals</strong> &amp; <strong>Show Column Grand Totals</strong>.')}
+                ${renderCheckItem('sh5_4', 'Hold <code>Ctrl</code> &amp; drag <span class="pill-green">Employee Count</span> to <strong>Color</strong>; change Marks dropdown to <strong>Square</strong>.')}
+                ${renderCheckItem('sh5_5', 'Click <strong>Color → Edit Colors...</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> choose a <strong>Blue palette</strong>.')}
+                ${renderCheckItem('sh5_6', 'Format cells: <strong>Tableau Semi-Bold, 9pt, Black, Center aligned</strong>; set Grand Totals font to <strong>White</strong>.')}
+                ${renderCheckItem('sh5_7', 'Set Job Role row headers to <strong>Tableau Medium, White</strong>; Job Satisfaction column headers to <strong>Tableau Semi-Bold, Yellow</strong>.')}
+                ${renderCheckItem('sh5_8', 'Set Sheet Shading to <strong>None</strong> and remove row banding.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet6',
+        stepBadge: 'STEP 3 • SHEET 6 OF 7',
+        navTitle: '08. Sheet 6: Education Field Bar',
+        title: 'Sheet 6: Education Field Wise Attrition (Bar Chart)',
+        subtitle: 'Descending horizontal bar chart with solid Green fill and clean white labels.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 6) • Worksheet Tab: <code class="text-amber-300">education field wise attrition</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Education Field Wise Attrition (Bar Chart)</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-300">
+                Sort: Descending • Solid Green Fill
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Horizontal Bar Preview -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-400 w-16">Columns:</span>
+                    <span class="pill-green">SUM(Attrition Count)</span>
+                  </div>
+                  <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-400 w-16">Rows:</span>
+                    <span class="pill-blue">Education Field</span>
+                  </div>
+                </div>
+
+                <!-- Bar Chart Visual -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                  <div class="text-[11px] font-semibold text-amber-300 mb-1">Education Field Wise Attrition (Preview)</div>
+                  ${[
+                    { name: 'Life Sciences', val: 89, pct: '88%' },
+                    { name: 'Medical', val: 63, pct: '63%' },
+                    { name: 'Marketing', val: 35, pct: '36%' },
+                    { name: 'Technical Degree', val: 32, pct: '33%' },
+                    { name: 'Other', val: 11, pct: '13%' },
+                    { name: 'Human Resources', val: 7, pct: '9%' },
+                  ].map(b => `
+                    <div class="flex items-center gap-2 text-[11px]">
+                      <span class="w-28 text-right text-white font-semibold truncate">${b.name}</span>
+                      <div class="flex-1 flex items-center gap-1.5">
+                        <div class="h-3.5 bg-emerald-500 rounded-r" style="width: ${b.pct}"></div>
+                        <span class="text-white font-semibold">${b.val}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Right: Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Build &amp; Formatting Steps</h3>
+                ${renderCheckItem('sh6_1', 'Create new sheet <i class="fa-solid fa-arrow-right text-[10px]"></i> rename to <code>education field wise attrition</code>.')}
+                ${renderCheckItem('sh6_2', 'Drag <span class="pill-blue">Education Field</span> to <strong>Rows</strong> and <span class="pill-green">Attrition Count</span> to <strong>Columns</strong>.')}
+                ${renderCheckItem('sh6_3', 'Set view fit dropdown to <strong>Entire View</strong>.')}
+                ${renderCheckItem('sh6_4', 'Click the <strong>Sort Descending</strong> icon on the top toolbar to order from highest attrition to lowest.')}
+                ${renderCheckItem('sh6_5', 'Click <strong>Label</strong> on Marks card <i class="fa-solid fa-arrow-right text-[10px]"></i> check <strong>Show mark labels</strong>.')}
+                ${renderCheckItem('sh6_6', 'Click <strong>Color</strong> on Marks card <i class="fa-solid fa-arrow-right text-[10px]"></i> choose a single solid fill (e.g., <strong>Green</strong>).')}
+                ${renderCheckItem('sh6_7', 'Right-click bottom horizontal axis <i class="fa-solid fa-arrow-right text-[10px]"></i> uncheck <strong>Show Header</strong>; right-click Education Field header <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Hide Field Labels for Rows</strong>.')}
+                ${renderCheckItem('sh6_8', 'Set Sheet Shading to <strong>None</strong>, remove gridlines, and format row header &amp; label fonts to <strong>White Semi-Bold</strong>.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'sheet7',
+        stepBadge: 'STEP 3 • SHEET 7 OF 7',
+        navTitle: '09. Sheet 7: Age Band Donut Charts',
+        title: 'Sheet 7: Attrition Rate by Gender for Different Age Bands',
+        subtitle: 'Multi-Donut Chart built with Dual-Axis MIN(1) pills, background-matched inner circles, and manual age sorting.',
+        render: () => `
+          <div class="slide-animate space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 3 (Part 7) • Worksheet Tab: <code class="text-amber-300">attrition rate by gender for different age bands</code></span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Multi-Donut Chart by Age Band &amp; Gender</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-semibold text-amber-300">
+                Dummy Dual Axis: MIN(1) + MIN(1)
+              </span>
+            </div>
+
+            <!-- Donut Ring Visual & Dual Marks Card Architecture -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3">
+                  <div class="text-[11px] font-semibold text-amber-300 mb-2">5 Age Band Donuts (Manual Sort Order)</div>
+                  <div class="grid grid-cols-5 gap-1 text-center">
+                    ${[
+                      { band: 'Under 25', tot: 38 },
+                      { band: '25 - 34', tot: 112 },
+                      { band: '35 - 44', tot: 51 },
+                      { band: '45 - 54', tot: 25 },
+                      { band: '55+', tot: 11 },
+                    ].map(d => `
+                      <div class="flex flex-col items-center">
+                        <span class="text-[9px] text-slate-300 font-semibold mb-1">${d.band}</span>
+                        <svg viewBox="0 0 64 64" class="w-12 h-12">
+                          <circle cx="32" cy="32" r="24" fill="none" stroke="#38BDF8" stroke-width="10" />
+                          <path d="M32,8 A24,24 0 0,1 55,38" fill="none" stroke="#F472B6" stroke-width="10" />
+                          <circle cx="32" cy="32" r="17" fill="#1E293B" />
+                          <text x="32" y="36" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="800">${d.tot}</text>
+                        </svg>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
+                  <div class="font-bold text-slate-300">Dual Marks Card Breakdown:</div>
+                  <div class="text-slate-400">
+                    <span class="text-sky-300 font-semibold">1st Card MIN(1):</span> Larger Pie • <span class="pill-blue text-[10px] py-0">Gender</span> Color • <span class="pill-green text-[10px] py-0">Attrition Count</span> Angle + Label (% &amp; count, <strong>8pt White</strong>).
+                  </div>
+                  <div class="text-slate-400">
+                    <span class="text-amber-300 font-semibold">2nd Card MIN(1) (2):</span> Smaller Circle • Strip all pills • Color = <strong>Dashboard Card Hex (#1E293B)</strong> • Center Label = Total Count (<strong>15pt Tableau Bold Yellow</strong>).
+                  </div>
+                </div>
+              </div>
+
+              <!-- Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-4 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Build &amp; Formatting Steps</h3>
+                ${renderCheckItem('sh7_1', 'Rename sheet to <code>attrition rate by gender for different age bands</code>; drag <span class="pill-blue">CF_age band</span> (or Age Band) to <strong>Columns</strong>; set Marks to <strong>Pie</strong> &amp; fit to <strong>Entire View</strong>.')}
+                ${renderCheckItem('sh7_2', 'Drag <span class="pill-blue">Gender</span> to <strong>Color</strong> and <span class="pill-green">Attrition Count</span> to <strong>Angle</strong>.')}
+                ${renderCheckItem('sh7_3', 'Double-click empty area in <strong>Rows</strong> shelf <i class="fa-solid fa-arrow-right text-[10px]"></i> type <code>MIN(1)</code> &amp; press Enter. Hold <code>Ctrl</code> &amp; drag <code>MIN(1)</code> right to duplicate <i class="fa-solid fa-arrow-right text-[10px]"></i> right-click 2nd pill <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Dual Axis</strong>.')}
+                ${renderCheckItem('sh7_4', 'Click 2nd marks card <code>MIN(1) (2)</code>: remove all pills, set Color to exact dashboard card hex, reduce Size slightly, and drag <span class="pill-green">Attrition Count</span> to Label (<strong>15pt Tableau Bold Yellow</strong>).')}
+                ${renderCheckItem('sh7_5', 'Click 1st marks card <code>MIN(1)</code>: drag <span class="pill-green">Attrition Count</span> to Label (Quick Table Calc → % of Total) + add count in brackets (<strong>8pt White</strong>).')}
+                ${renderCheckItem('sh7_6', 'Right-click <code>Age Band</code> on Columns <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Sort... → Manual</strong> (<code>Under 25, 25-34, 35-44, 45-54, 55+</code>). Hide both <code>MIN(1)</code> axes, set Shading to <strong>None</strong>, and remove grid/border lines.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'step4',
+        stepBadge: 'STEP 4 • DASHBOARD ASSEMBLY',
+        navTitle: '10. Step 4: Assemble Dashboard',
+        title: 'Step 4: Assemble the HR Analytics Dashboard',
+        subtitle: 'Configure the 1580 × 900 Custom Canvas, float your PowerPoint layout graphic, and layer all 7 transparent worksheets.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 4 of 5 • Dashboard Tab: <code class="text-amber-300">HR Analytics Dashboard</code></span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Assemble the Floating Dashboard Canvas</h2>
+              </div>
+              <button onclick="openPptModal()"
+                class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/30 transition">
+                <i class="fa-solid fa-file-powerpoint mr-1.5"></i>Get PPT Template Script
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Canvas Specs & Floating Title Rules -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Canvas &amp; Typography Specs</h3>
+
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Canvas Size:</span>
+                    <span class="font-mono font-bold text-emerald-300">Fixed → Custom (1580 × 900)</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Layout Mode:</span>
+                    <span class="font-bold text-sky-300">Floating Objects</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Background Image:</span>
+                    <span class="text-slate-200">Fit Image + Center Image (.png)</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Main Title Font:</span>
+                    <span class="font-bold text-white">36pt, Bold, White</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Chart Card Titles:</span>
+                    <span class="font-bold text-yellow-400">12pt, Semi-Bold, Yellow</span>
+                  </div>
+                </div>
+
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-xs text-emerald-200">
+                  <i class="fa-solid fa-eye mr-1.5 text-emerald-400"></i>
+                  <strong>Transparency Check:</strong> Verify every sheet's Worksheet Shading is set to <strong>None</strong> so the PowerPoint card containers shine cleanly underneath!
+                </div>
+              </div>
+
+              <!-- Right: Assembly Checklist -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Exact Floating Placement Sequence</h3>
+                ${renderCheckItem('s4_1', 'Click <strong>New Dashboard</strong> icon <i class="fa-solid fa-arrow-right text-[10px]"></i> rename to <code>HR Analytics Dashboard</code>; set Size to <strong>Custom: Width 1580, Height 900</strong>.')}
+                ${renderCheckItem('s4_2', 'Under Objects, switch to <strong>Floating</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> drag <strong>Image</strong> onto canvas <i class="fa-solid fa-arrow-right text-[10px]"></i> check <strong>Fit Image</strong> &amp; <strong>Center Image</strong> <i class="fa-solid fa-arrow-right text-[10px]"></i> select exported PowerPoint <code>.png</code>.')}
+                ${renderCheckItem('s4_3', 'Drag a Floating <strong>Text</strong> object to top header <i class="fa-solid fa-arrow-right text-[10px]"></i> type <code>HR Analytics Dashboard</code> (<strong>36pt, Bold, White</strong>).')}
+                ${renderCheckItem('s4_4', 'Drag <code>kpi</code> onto top KPI card slot <i class="fa-solid fa-arrow-right text-[10px]"></i> right-click title <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Hide Title</strong>.')}
+                ${renderCheckItem('s4_5', 'Float <code>attrition by gender</code>, <code>Department wise attrition</code>, and <code>number of employee by age group</code> (+ floating <code>bin size</code> control) into the middle row; format titles to <strong>12pt, Semi-Bold, Yellow</strong>.')}
+                ${renderCheckItem('s4_6', 'Float <code>job satisfaction rating</code>, <code>education field wise attrition</code>, and <code>attrition rate by gender for different age bands</code> into the bottom row; format titles to <strong>12pt, Semi-Bold, Yellow</strong>.')}
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      {
+        id: 'step5',
+        stepBadge: 'STEP 5 • INTERACTIVITY & WIREFRAME',
+        navTitle: '11. Step 5: Filters & Live Blueprint',
+        title: 'Step 5: Configure Interactivity, Action Filters & Blueprint',
+        subtitle: 'Wire up the Education Field dropdown and 3 cross-filtering funnel icons—plus test the interactive 1580×900 wireframe below.',
+        render: () => `
+          <div class="slide-animate space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Step 5 of 5 • Cross-Filtering &amp; QA Verification</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Interactivity, Action Filters &amp; Final Blueprint</h2>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs font-bold text-emerald-300">
+                <i class="fa-solid fa-filter mr-1.5"></i>3 Cross-Filter Funnels Active
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Left: Step 5 Checklist -->
+              <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Interactivity Checklist</h3>
+                ${renderCheckItem('s5_1', '<strong>Education Field Filter:</strong> Click any chart <i class="fa-solid fa-arrow-right text-[10px]"></i> container dropdown <i class="fa-solid fa-arrow-right text-[10px]"></i> <strong>Filters → Education Field</strong>.')}
+                ${renderCheckItem('s5_2', 'Change filter mode to <strong>Multiple Values (dropdown)</strong>, place in top header, and set font to <strong>Tableau Semi-Bold, White</strong>.')}
+                ${renderCheckItem('s5_3', 'Click <code>Department wise attrition</code> pie chart <i class="fa-solid fa-arrow-right text-[10px]"></i> click the <strong>Funnel icon (Use as Filter)</strong> so it turns solid white.')}
+                ${renderCheckItem('s5_4', 'Click <code>attrition by gender</code> lollipop chart <i class="fa-solid fa-arrow-right text-[10px]"></i> enable its <strong>Use as Filter</strong> funnel icon.')}
+                ${renderCheckItem('s5_5', 'Click <code>education field wise attrition</code> bar chart <i class="fa-solid fa-arrow-right text-[10px]"></i> enable its <strong>Use as Filter</strong> funnel icon.')}
+                ${renderCheckItem('s5_6', '<strong>QA Test:</strong> Click a department slice (e.g., Sales or R&amp;D) or gender to confirm all KPIs and charts update dynamically.')}
+              </div>
+
+              <!-- Right: Interactive 1580 x 900 Dashboard Layout Wireframe -->
+              <div class="lg:col-span-7 glass-panel rounded-2xl p-4 border border-slate-700/90">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-300"><i class="fa-solid fa-grid-2 mr-1.5 text-brand-red"></i>1580 × 900 Floating Architecture Map</span>
+                  <span class="text-[11px] text-slate-400">Click <span class="text-white font-semibold"><i class="fa-solid fa-filter text-brand-red"></i> Filter</span> zones to simulate cross-filtering</span>
+                </div>
+
+                <!-- Simulated 1580x900 Canvas -->
+                <div id="wireframeCanvas" class="bg-[#0F172A] border border-slate-700 rounded-xl p-3 space-y-2.5 select-none">
+                  <!-- Row 1: Header -->
+                  <div class="bg-slate-900/90 border border-brand-red/50 rounded-lg px-3 py-2 flex items-center justify-between">
+                    <span class="text-sm sm:text-base font-extrabold text-white tracking-tight">HR Analytics Dashboard</span>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] text-slate-400">Education Field:</span>
+                      <select id="simEduFilter" onchange="simulateFilter()" class="bg-slate-800 border border-slate-600 text-white text-[11px] font-semibold rounded px-2 py-0.5 focus:outline-none">
+                        <option value="all">(All)</option>
+                        <option value="ls">Life Sciences</option>
+                        <option value="med">Medical</option>
+                        <option value="mkt">Marketing</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: KPI Strip -->
+                  <div class="bg-[#1E293B] border border-slate-700 rounded-lg p-2 grid grid-cols-5 gap-2 text-center">
+                    <div><div class="text-[9px] text-slate-400">Employee Count</div><div id="wfKpi1" class="text-sm sm:text-base font-bold text-white">1,470</div></div>
+                    <div><div class="text-[9px] text-slate-400">Attrition Count</div><div id="wfKpi2" class="text-sm sm:text-base font-bold text-white">237</div></div>
+                    <div><div class="text-[9px] text-slate-400">Active Employees</div><div id="wfKpi3" class="text-sm sm:text-base font-bold text-white">1,233</div></div>
+                    <div><div class="text-[9px] text-slate-400">Attrition Rate</div><div id="wfKpi4" class="text-sm sm:text-base font-bold text-white">16.12%</div></div>
+                    <div><div class="text-[9px] text-slate-400">Avg Age</div><div id="wfKpi5" class="text-sm sm:text-base font-bold text-white">37</div></div>
+                  </div>
+
+                  <!-- Row 3: Middle 3 Cards -->
+                  <div class="grid grid-cols-3 gap-2">
+                    <div onclick="simulatePreset('male')" title="Click to simulate Gender Filter" class="cursor-pointer bg-[#1E293B] border border-slate-700 hover:border-white rounded-lg p-2 transition">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold text-yellow-400">Attrition by Gender</span>
+                        <span class="bg-white text-slate-900 px-1 rounded text-[9px] font-bold" title="Use as Filter Active"><i class="fa-solid fa-filter"></i></span>
+                      </div>
+                      <div class="mt-2 space-y-1.5">
+                        <div class="flex items-center gap-1"><span class="text-[9px] text-white w-8">Male</span><div class="h-1.5 bg-sky-400 w-3/5 rounded"></div><span class="w-3 h-3 rounded-full bg-sky-400 text-[7px] text-slate-950 font-bold flex items-center justify-center">150</span></div>
+                        <div class="flex items-center gap-1"><span class="text-[9px] text-white w-8">Fem</span><div class="h-1.5 bg-pink-400 w-2/5 rounded"></div><span class="w-3 h-3 rounded-full bg-pink-400 text-[7px] text-slate-950 font-bold flex items-center justify-center">87</span></div>
+                      </div>
+                    </div>
+
+                    <div onclick="simulatePreset('rd')" title="Click to simulate Department Filter" class="cursor-pointer bg-[#1E293B] border border-slate-700 hover:border-white rounded-lg p-2 transition">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold text-yellow-400">Dept Wise Attrition</span>
+                        <span class="bg-white text-slate-900 px-1 rounded text-[9px] font-bold" title="Use as Filter Active"><i class="fa-solid fa-filter"></i></span>
+                      </div>
+                      <div class="flex items-center justify-center mt-1.5">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-700 via-blue-500 to-sky-300 border-2 border-slate-800 flex items-center justify-center text-[8px] font-bold text-white">56%</div>
+                      </div>
+                    </div>
+
+                    <div class="bg-[#1E293B] border border-slate-700 rounded-lg p-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold text-yellow-400">Employees by Age</span>
+                        <span class="text-[8px] font-mono bg-purple-900/80 text-purple-200 px-1 rounded">bin: 3</span>
+                      </div>
+                      <div class="flex items-end gap-1 h-10 mt-2 px-1">
+                        <div class="flex-1 bg-purple-800 h-3 rounded-t"></div>
+                        <div class="flex-1 bg-purple-600 h-7 rounded-t"></div>
+                        <div class="flex-1 bg-purple-500 h-9 rounded-t"></div>
+                        <div class="flex-1 bg-purple-600 h-6 rounded-t"></div>
+                        <div class="flex-1 bg-purple-800 h-3 rounded-t"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Row 4: Bottom 3 Cards -->
+                  <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-[#1E293B] border border-slate-700 rounded-lg p-2">
+                      <div class="text-[10px] font-semibold text-yellow-400 mb-1.5">Job Satisfaction Matrix</div>
+                      <div class="grid grid-cols-4 gap-0.5 text-[8px] font-bold text-slate-950 text-center">
+                        <div class="bg-sky-200 py-0.5">69</div><div class="bg-sky-200 py-0.5">54</div><div class="bg-sky-400 py-0.5">91</div><div class="bg-sky-500 py-0.5">112</div>
+                        <div class="bg-sky-200 py-0.5">54</div><div class="bg-sky-200 py-0.5">53</div><div class="bg-sky-400 py-0.5">90</div><div class="bg-sky-400 py-0.5">95</div>
+                      </div>
+                    </div>
+
+                    <div onclick="simulatePreset('ls')" title="Click to simulate Education Field Filter" class="cursor-pointer bg-[#1E293B] border border-slate-700 hover:border-white rounded-lg p-2 transition">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-semibold text-yellow-400">Education Attrition</span>
+                        <span class="bg-white text-slate-900 px-1 rounded text-[9px] font-bold" title="Use as Filter Active"><i class="fa-solid fa-filter"></i></span>
+                      </div>
+                      <div class="space-y-1">
+                        <div class="h-1.5 bg-emerald-500 w-4/5 rounded"></div>
+                        <div class="h-1.5 bg-emerald-500 w-3/5 rounded"></div>
+                        <div class="h-1.5 bg-emerald-500 w-2/5 rounded"></div>
+                      </div>
+                    </div>
+
+                    <div class="bg-[#1E293B] border border-slate-700 rounded-lg p-2">
+                      <div class="text-[10px] font-semibold text-yellow-400 mb-1.5">Attrition by Age Band</div>
+                      <div class="flex items-center justify-around mt-1">
+                        <div class="w-7 h-7 rounded-full border-4 border-sky-400 flex items-center justify-center text-[8px] font-bold text-yellow-400">38</div>
+                        <div class="w-7 h-7 rounded-full border-4 border-pink-400 flex items-center justify-center text-[8px] font-bold text-yellow-400">112</div>
+                        <div class="w-7 h-7 rounded-full border-4 border-sky-400 flex items-center justify-center text-[8px] font-bold text-yellow-400">51</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // State Management
+    let currentSlideIndex = 0;
+    let checkedSteps = JSON.parse(localStorage.getItem('upgradx_tableau_hr_checks') || '{}');
+
+    // Helper: Render Interactive Checkbox Item
+    function renderCheckItem(id, htmlText) {
+      const isChecked = !!checkedSteps[id];
+      return `
+        <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 hover:bg-slate-900/90 border border-slate-800/80 cursor-pointer transition select-none">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${id}', this.checked)"
+            class="step-checkbox mt-0.5 w-4 h-4 rounded accent-brand-red cursor-pointer shrink-0" />
+          <span class="step-label text-xs sm:text-[13px] text-slate-200 leading-relaxed">${htmlText}</span>
+        </label>
+      `;
+    }
+
+    // Toggle Checkbox & Persist
+    function toggleCheck(id, checked) {
+      checkedSteps[id] = checked;
+      localStorage.setItem('upgradx_tableau_hr_checks', JSON.stringify(checkedSteps));
+      updateChecklistProgress();
+    }
+
+    // Reset Checklist
+    function resetChecklist() {
+      checkedSteps = {};
+      localStorage.removeItem('upgradx_tableau_hr_checks');
+      renderSlide(currentSlideIndex);
+      updateChecklistProgress();
+      showToast('Walkthrough checklist reset.');
+    }
+
+    // Calculate & Update Overall Checklist Progress
+    function updateChecklistProgress() {
+      const totalItems = 43; // Total interactive tasks across all steps
+      const completed = Object.values(checkedSteps).filter(Boolean).length;
+      const pct = Math.min(100, Math.round((completed / totalItems) * 100));
+      document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+      document.getElementById('checklistProgressText').textContent = `${pct}%`;
+    }
+
+    // Render Sidebar Navigation & Bottom Dots
+    function renderNavigation() {
+      const navList = document.getElementById('slideNavList');
+      const dotsContainer = document.getElementById('slideDots');
+
+      navList.innerHTML = slides.map((s, idx) => {
+        const active = idx === currentSlideIndex;
+        return `
+          <button onclick="goToSlide(${idx})"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition ${
+              active
+                ? 'bg-brand-red text-white font-bold shadow-md shadow-brand-red/20'
+                : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+            }">
+            <span class="truncate">${s.navTitle}</span>
+            ${active ? '<i class="fa-solid fa-chevron-right text-[10px]"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      dotsContainer.innerHTML = slides.map((_, idx) => {
+        const active = idx === currentSlideIndex;
+        return `
+          <button onclick="goToSlide(${idx})" title="Slide ${idx + 1}"
+            class="h-2 rounded-full transition-all ${
+              active ? 'w-6 bg-brand-red' : 'w-2 bg-slate-700 hover:bg-slate-500'
+            }"></button>
+        `;
+      }).join('');
+    }
+
+    // Render Active Slide
+    function renderSlide(index) {
+      currentSlideIndex = index;
+      const slide = slides[index];
+      const container = document.getElementById('slideContainer');
+      container.innerHTML = slide.render();
+
+      // Scroll viewport back to top
+      document.getElementById('slideViewport').scrollTop = 0;
+
+      // Update Counters & Progress Bar
+      document.getElementById('currentSlideNum').textContent = String(index + 1).padStart(2, '0');
+      document.getElementById('totalSlidesNum').textContent = String(slides.length).padStart(2, '0');
+      const slidePct = ((index + 1) / slides.length) * 100;
+      document.getElementById('slideProgressBar').style.width = `${slidePct}%`;
+
+      // Update Prev/Next Button States
+      document.getElementById('prevBtn').disabled = index === 0;
+      const nextBtn = document.getElementById('nextBtn');
+      if (index === slides.length - 1) {
+        nextBtn.innerHTML = '<span>Restart Deck</span> <i class="fa-solid fa-rotate-right"></i>';
+      } else {
+        nextBtn.innerHTML = '<span>Next Step</span> <i class="fa-solid fa-arrow-right"></i>';
+      }
+
+      renderNavigation();
+      updateChecklistProgress();
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < slides.length) {
+        renderSlide(index);
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < slides.length - 1) {
+        renderSlide(currentSlideIndex + 1);
+      } else {
+        renderSlide(0);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        renderSlide(currentSlideIndex - 1);
+      }
+    }
+
+    // Sidebar & Presentation Mode Toggles
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('hidden');
+    }
+
+    function togglePresentationMode() {
+      document.body.classList.toggle('presentation-mode');
+      const isPresent = document.body.classList.contains('presentation-mode');
+      const btn = document.getElementById('presentationBtn');
+      if (isPresent) {
+        btn.classList.add('border-brand-red', 'text-brand-red');
+        showToast('Presentation Mode ON (Press Esc or click Present to exit)');
+      } else {
+        btn.classList.remove('border-brand-red', 'text-brand-red');
+      }
+    }
+
+    // Keyboard Navigation (Left / Right Arrows)
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key === 'Escape') {
+        closePptModal();
+        if (document.body.classList.contains('presentation-mode')) {
+          togglePresentationMode();
+        }
+      }
+    });
+
+    // Clipboard Copy Helper (Uses execCommand fallback for iFrame safety)
+    function copyText(text, successMsg = 'Copied to clipboard!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Unable to copy text.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyPptScript() {
+      const code = document.getElementById('pptPythonCode').innerText;
+      copyText(code, 'Python PowerPoint generator script copied!');
+    }
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-12', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-12', 'opacity-0');
+      }, 2600);
+    }
+
+    // PPT Modal Controls
+    function openPptModal() {
+      const modal = document.getElementById('pptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePptModal() {
+      const modal = document.getElementById('pptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Interactive Dashboard Wireframe Filter Simulator (Slide 10)
+    const simDatasets = {
+      all: { emp: '1,470', att: '237', act: '1,233', rate: '16.12%', age: '37', label: 'All Employees' },
+      ls: { emp: '606', att: '89', act: '517', rate: '14.69%', age: '37', label: 'Education: Life Sciences' },
+      med: { emp: '464', att: '63', act: '401', rate: '13.58%', age: '37', label: 'Education: Medical' },
+      mkt: { emp: '159', att: '35', act: '124', rate: '22.01%', age: '38', label: 'Education: Marketing' },
+      male: { emp: '882', att: '150', act: '732', rate: '17.01%', age: '37', label: 'Gender Filter: Male' },
+      rd: { emp: '961', att: '133', act: '828', rate: '13.84%', age: '37', label: 'Department Filter: R&D' }
+    };
+
+    function applySimData(key) {
+      const d = simDatasets[key] || simDatasets.all;
+      const k1 = document.getElementById('wfKpi1');
+      if (!k1) return;
+      k1.textContent = d.emp;
+      document.getElementById('wfKpi2').textContent = d.att;
+      document.getElementById('wfKpi3').textContent = d.act;
+      document.getElementById('wfKpi4').textContent = d.rate;
+      document.getElementById('wfKpi5').textContent = d.age;
+      showToast(`Simulated Action Filter → ${d.label}`);
+    }
+
+    function simulateFilter() {
+      const val = document.getElementById('simEduFilter').value;
+      applySimData(val);
+    }
+
+    let lastPreset = 'all';
+    function simulatePreset(preset) {
+      lastPreset = lastPreset === preset ? 'all' : preset;
+      applySimData(lastPreset);
+    }
+
+    // Initialize on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSlide(0);
+    });
+  </script>
+</body>
+</html>
